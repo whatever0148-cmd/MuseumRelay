@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "name": "transfers",
+    "front_man": "dispatcher",
+    "description": "Directional shuttle departures in local minutes",
+    "departures": [
+      {
+        "from": "A",
+        "leave": 635,
+        "minutes": 22,
+        "stepFree": false
+      },
+      {
+        "from": "A",
+        "leave": 665,
+        "minutes": 25,
+        "stepFree": true
+      },
+      {
+        "from": "B",
+        "leave": 675,
+        "minutes": 20,
+        "stepFree": true
+      },
+      {
+        "from": "A",
+        "leave": 735,
+        "minutes": 20,
+        "stepFree": true
+      },
+      {
+        "from": "B",
+        "leave": 790,
+        "minutes": 22,
+        "stepFree": false
+      },
+      {
+        "from": "A",
+        "leave": 850,
+        "minutes": 20,
+        "stepFree": true
+      },
+      {
+        "from": "B",
+        "leave": 860,
+        "minutes": 25,
+        "stepFree": true
+      },
+      {
+        "from": "A",
+        "leave": 965,
+        "minutes": 20,
+        "stepFree": true
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "dispatcher",
+      "function": {
+        "description": "Return eligible shuttle departures",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1439
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            },
+            "buffer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "accessible": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "buffer",
+            "accessible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Filter metadata departures by time window and step free requirement.",
+      "tools": []
+    }
+  ]
+}

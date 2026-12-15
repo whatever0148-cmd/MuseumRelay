@@ -1,0 +1,19 @@
+{
+  "networks": [
+    {
+      "name": "transfers",
+      "front_man": "dispatcher",
+      "hocon": "transfers.network.json"
+    }
+  ],
+  "llm": {
+    "router": "browser",
+    "model": "relay-rules-v1",
+    "optional_models": [
+      "browser-prompt-api"
+    ]
+  },
+  "peer_policy": {
+    "allowed_origins": []
+  }
+}

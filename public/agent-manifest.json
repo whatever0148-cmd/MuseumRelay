@@ -1,0 +1,21 @@
+{
+  "networks": [
+    {
+      "name": "museum",
+      "front_man": "curator",
+      "hocon": "museum.network.json"
+    }
+  ],
+  "llm": {
+    "router": "browser",
+    "model": "relay-rules-v1",
+    "optional_models": [
+      "browser-prompt-api"
+    ]
+  },
+  "peer_policy": {
+    "allowed_origins": [
+      "self"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museum Relay | City day planner</title><link rel="stylesheet" href="style.css">
+<header><strong>◩ &nbsp; Museum Relay</strong><a href="agent-manifest.json">Network manifest ↗</a></header>
+<main><div class="art" aria-hidden="true"></div><small>THE CITY COLLECTION &nbsp; / &nbsp; 01</small>
+<h1>Two museums.<br>One good day.</h1>
+<p>Pair the Archive of Form with the Bay Museum. We check both orders and the shuttle in between.</p>
+<section><form id="planner"><small>YOUR WINDOW</small>
+<div class="pair"><label>Start after<input required type="time" name="start" value="09:00"></label><label>Finish by<input required type="time" name="end" value="16:00"></label></div>
+<label>Arrival buffer in minutes<input type="number" name="buffer" value="10" min="0" max="60" required></label>
+<label><input type="checkbox" name="accessible"> Step free shuttle only</label>
+<label><input name="ai" type="checkbox" disabled> Use on device AI</label><div id="status">Checking browser model availability…</div><label hidden id="wish">Ranking preference<input type="text" name="preference" maxlength="160" placeholder="I prefer a late start"></label><details hidden id="local"><summary>Network settings</summary><label><input type="checkbox" name="external"> Use second local origin</label><label><input type="checkbox" name="mcp"> Verify entries via local MCP</label></details>
+<button>Find my route &nbsp; ↗</button></form>
+<article aria-live="polite" id="result"></article></section>
+<details class="trace"><summary>Inspect agent activity</summary><pre id="trace"></pre><a href="museum.network.json">Museum graph</a> · <a href="peer/transfers.network.json">Transfer graph</a> · <a href="runtime.mjs">Runtime</a></details>
+<footer>Fictional schedules · Local time · No reservations · Verified schedule constraints</footer></main>
+<script type="module" src="app.mjs"></script></html>
