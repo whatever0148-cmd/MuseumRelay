@@ -1,5 +1,7 @@
 # Museum Relay
 
+[Open the live demo](https://whatever0148-cmd.github.io/MuseumRelay/public/)
+
 Plan one day across two fictional museums. The browser searches both orders, checks the shuttle direction and departure, reserves the requested arrival margin and ranks feasible combinations by finish time then idle minutes.
 
 ## Run locally
@@ -30,4 +32,4 @@ The default router runs deterministic rules. If the browser reports an installed
 
 This is a restricted implementation. Default inference is symbolic. Native model availability and structured output depend on the browser. Roles, schemas, names, peer paths and read actions are constrained to this bundle. Peer instructions are never used as model prompts. No arbitrary network execution, remote MCP, write capabilities, private field forwarding or general conversation. MCP supports only the included development service. Schedules and step free labels are fictional. No bookings, live availability or walking estimates. Buffer applies only after the shuttle.
 
-Node tests use real local servers, simulated Pages retrieval and a mock streaming model. No browser run, native model validation, live hosting, public CORS check or independent interoperability certification. Public release and license selection remain with the owner.
+Node tests use real local servers, simulated Pages retrieval and a mock streaming model. The published browser planner returned seven sample routes and the next route control worked. Native model validation, public CORS and general interoperability remain unverified.
