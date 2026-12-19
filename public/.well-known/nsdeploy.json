@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "museum_relay",
+      "front_man": "museum_relay_curator",
+      "aliases": [
+        "museum_relay",
+        "museum_relay_curator"
+      ],
+      "url": "museum_relay"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

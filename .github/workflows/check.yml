@@ -1,0 +1,34 @@
+# Runs Museum Relay's tests and the Open Agentic Web conformance check on every push.
+# The conformance check opens the page in the runner's Chrome and answers model
+# requests from a script, so it needs no API key.
+name: check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Site tests
+        working-directory: site/public
+        run: node --test "tests/*.test.mjs"
+      - name: Network file is up to date
+        working-directory: site/public
+        run: node ../../agentic-web/skills/agentify-website/scripts/build_network.mjs museum_relay.hocon --manifest agent-manifest.json --check
+      - name: Conformance check (files and page)
+        run: |
+          node agentic-web/skills/agentify-website/scripts/serve_site.mjs site/public --port 8080 &
+          sleep 3
+          node agentic-web/conformance/check_site.mjs http://localhost:8080/ --local-site --scripted-only --chrome "$(command -v google-chrome)"

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "museum_relay",
+  "front_man": "museum_relay_curator",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

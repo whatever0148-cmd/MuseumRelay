@@ -1,35 +1,100 @@
 # Museum Relay
 
-[Open the live demo](https://whatever0148-cmd.github.io/MuseumRelay/public/)
+[Open the live page](https://whatever0148-cmd.github.io/MuseumRelay/public/)
 
-Plan one day across two fictional museums. The browser searches both orders, checks the shuttle direction and departure, reserves the requested arrival margin and ranks feasible combinations by finish time then idle minutes.
+Plan one day across two museums, the Archive of Form and the Bay Museum. Both have timed
+entries, and a one-way shuttle runs between them. Museum Relay checks both orders, every
+entry and every departure, keeps the arrival buffer you ask for, and shows the rule-by-rule
+evidence for each route. Ask its assistant for a day that fits, or ask whether a day you
+have in mind works.
 
-## Run locally
+Built by Ahmed (BS Artificial Intelligence, University of Management and Technology,
+Lahore) for the Open Agentic Web Challenge. The museums and schedules are fictional.
 
-1. Open a terminal in the MuseumRelay folder.
-2. Run `node --test test.mjs` with Node 24. Use free ports 8311 and 8312.
-3. Run `node server.mjs`.
-4. Open http://127.0.0.1:8311/ and select Find my route. Open Network settings to exercise a separate origin or MCP.
-5. Stop the server with Control C before testing again.
+Network: https://whatever0148-cmd.github.io/MuseumRelay/public/museum_relay.network.json
 
-No installs, credentials, audio or external services. Both listeners bind to loopback. The second listener mirrors the static files to demonstrate browser origin separation.
+## Why
 
-## Public bundle
+Two museums can both show open slots and still not fit in one day. The shuttle runs one
+way at set times, the first visit has to end before it leaves, and people want a few
+minutes after they arrive before the next entry. Finding a slot is half the problem.
+Checking the transfer is what makes the day usable, and a planner should say when no day
+works.
 
-GitHub Pages can serve the repository root with the app at `/MuseumRelay/public/`. No build or path substitutions are needed. The published manifest permits only the same origin. The app removes development controls and rejects local MCP and second origin options outside the exact development base. The Node server adds the loopback permission only to the development response. Preserve JavaScript MIME types for modules and allow CORS for public JSON if accepting external callers.
+## How it works
 
-The museum network URL ends in /museum. Resolve agent-manifest.json, museum.network.json and links.json relative to the site base. The transfers network at /peer/transfers has its own manifest and schedule. Import run from runtime.mjs and call `await run({start:540,end:960,buffer:10,accessible:false})` in a page at that base. Times are integer minutes since midnight. Empty results mean no feasible trip. Failures throw. Inspect agent activity for fetches and delegation.
+- `public/relay.js` holds the schedule and the rules: timed entries, one-way departures,
+  the six checks a route must pass, ranking, the closest misses when nothing fits, and the
+  check of a day the visitor proposes. Plain JavaScript with tests and no page access.
+- The page's planner calls that code directly. It works with no AI and no key.
+- The assistant is a two-agent network run in the visitor's browser by the Open Agentic
+  Web reference runtime:
+  - `museum_relay_curator` talks to the visitor and plans days with the site's tools.
+  - `museum_relay_route_checker` checks a day the visitor proposes, rule by rule, and
+    finds the closest fix. It cannot see the chat, so the curator sends it every time.
+- Every time, entry, departure and waiting time comes from a tool result. The model
+  explains; the code checks.
+- The action bridge (`public/bridge/`) shares five reads with every agent site:
+  `get_rules`, `timed_entries`, `shuttle_departures`, `plan_day` and `check_route`. A
+  city guide or travel assistant can call Museum Relay's network and get checked routes
+  instead of guessing.
 
-## Scope against the [MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+## Privacy
 
-Resolved JSON uses Neuro SAN style tools and function schemas. The caller loads exact names, runs peer decisions locally and ignores peer inference settings. Only the four planning fields enter the network. Artifact fetches omit credentials and reject redirects. Each second origin fetch requires consent. Execution is serial with four agent or action invocations, depth two, three turns per agent, five artifact requests, four optional MCP requests and a 30 second timeout. MCP sends the four fields to the local server for a read and checks against the site schedule.
+The planner runs in the browser and sends nothing. The assistant sends the visitor's
+messages, and the page data it reads, to the LLM provider the visitor picks in
+**⚙ AI model settings**. The site does not pay for model calls, so the visitor brings a
+key (or signs in with OpenRouter or Otari). Museum Relay books nothing and asks for no
+name, email or payment details.
 
-## Optional inference
+## Limits
 
-The default router runs deterministic rules. If the browser reports an installed [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) model as available, select Use on device AI and optionally enter a ranking preference such as “I want a late start”. The equivalent runtime options are `{ai:true, preference:"I want a late start"}`. One browser session streams constrained JSON decisions for the curator and admissions agents. The runtime validates tool selections, binds arguments to checked form values and computes feasibility independently. The preference can change ranking among valid results only. Inspect agent activity for the selected ranking. The dispatcher uses rules. Each run makes at most four model prompts. Model failures stop the run. No model installation request, remote inference, API credentials or BYOK.
+- Two fictional museums, one day, local time. No bookings, prices, live availability or
+  walking routes.
+- The buffer applies after the shuttle arrives.
 
-## Remaining limits
+## Run it
 
-This is a restricted implementation. Default inference is symbolic. Native model availability and structured output depend on the browser. Roles, schemas, names, peer paths and read actions are constrained to this bundle. Peer instructions are never used as model prompts. No arbitrary network execution, remote MCP, write capabilities, private field forwarding or general conversation. MCP supports only the included development service. Schedules and step free labels are fictional. No bookings, live availability or walking estimates. Buffer applies only after the shuttle.
+With Node.js 22 or newer and a copy of
+[agentic-web](https://github.com/cognizant-ai-labs/agentic-web) next to this folder:
 
-Node tests use real local servers, simulated Pages retrieval and a mock streaming model. The published browser planner returned seven sample routes and the next route control worked. Native model validation, public CORS and general interoperability remain unverified.
+```shell
+cd public
+node --test "tests/*.test.mjs"
+node ../../agentic-web/skills/agentify-website/scripts/build_network.mjs museum_relay.hocon --manifest agent-manifest.json --check
+node ../../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080
+```
+
+Then open http://127.0.0.1:8080/. On `localhost` and `127.0.0.1` the runtime keeps saved
+setups, keys included, in a cookie for every local port, so use a key with a low spending
+limit and delete the setup afterwards.
+
+`museum_relay.hocon` is the source of the network. After changing it, run
+`build_network.mjs` without `--check` to write `museum_relay.network.json`,
+`agent-mcp.json`, `.well-known/` and `bridge/agent-manifest.json` again.
+
+The `check` workflow runs the tests, checks the network file and runs the challenge's
+conformance check on the page in Chrome, on every push.
+
+## Files (in `public/`)
+
+| File | What it is |
+| --- | --- |
+| `index.html`, `style.css`, `script.js` | The page: planner, route card, assistant |
+| `relay.js` | The schedule and the route rules |
+| `relay-tools.js` | Input schemas shared by the page's actions and the bridge |
+| `site-actions.js` | The page's actions for the agents |
+| `site.js` | Mounts the assistant |
+| `museum_relay.hocon` | The agent network source |
+| `museum_relay.network.json` | The built network |
+| `agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/` | Manifest and discovery files |
+| `bridge/` | The action bridge other sites call |
+| `runtime/` | The Open Agentic Web browser runtime, copied unchanged |
+| `tests/` | Tests for the rules, the agents and the page |
+
+## What changed during the challenge
+
+The first version (December 15) planned routes with its own rule-based runtime. This
+version moves the planner onto the reference runtime with a real model, adds the route
+checker agent, rule-by-rule evidence, closest misses, ranking choices and the action
+bridge, and passes the challenge's conformance file check.

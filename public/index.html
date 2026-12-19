@@ -1,16 +1,71 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Museum Relay | City day planner</title><link rel="stylesheet" href="style.css">
-<header><strong>◩ &nbsp; Museum Relay</strong><a href="agent-manifest.json">Network manifest ↗</a></header>
-<main><div class="art" aria-hidden="true"></div><small>THE CITY COLLECTION &nbsp; / &nbsp; 01</small>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museum Relay | City day planner</title>
+<meta name="description" content="Plan one day across two museums: Museum Relay checks every timed entry, the shuttle between them and your arrival buffer, and shows the evidence for each route.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="top"><strong>◩ &nbsp; Museum Relay</strong><a href="agent-manifest.json">Agent manifest ↗</a></header>
+<main>
+<div class="art" aria-hidden="true"></div>
+<small>THE CITY COLLECTION &nbsp; / &nbsp; 01</small>
 <h1>Two museums.<br>One good day.</h1>
-<p>Pair the Archive of Form with the Bay Museum. We check both orders and the shuttle in between.</p>
-<section><form id="planner"><small>YOUR WINDOW</small>
-<div class="pair"><label>Start after<input required type="time" name="start" value="09:00"></label><label>Finish by<input required type="time" name="end" value="16:00"></label></div>
-<label>Arrival buffer in minutes<input type="number" name="buffer" value="10" min="0" max="60" required></label>
-<label><input type="checkbox" name="accessible"> Step free shuttle only</label>
-<label><input name="ai" type="checkbox" disabled> Use on device AI</label><div id="status">Checking browser model availability…</div><label hidden id="wish">Ranking preference<input type="text" name="preference" maxlength="160" placeholder="I prefer a late start"></label><details hidden id="local"><summary>Network settings</summary><label><input type="checkbox" name="external"> Use second local origin</label><label><input type="checkbox" name="mcp"> Verify entries via local MCP</label></details>
-<button>Find my route &nbsp; ↗</button></form>
-<article aria-live="polite" id="result"></article></section>
-<details class="trace"><summary>Inspect agent activity</summary><pre id="trace"></pre><a href="museum.network.json">Museum graph</a> · <a href="peer/transfers.network.json">Transfer graph</a> · <a href="runtime.mjs">Runtime</a></details>
-<footer>Fictional schedules · Local time · No reservations · Verified schedule constraints</footer></main>
-<script type="module" src="app.mjs"></script></html>
+<p class="lead">Pair the Archive of Form with the Bay Museum. Museum Relay checks both orders, every timed entry and the shuttle in between, and shows why each route works.</p>
+
+<section class="planner-grid">
+  <form id="planner" novalidate>
+    <small>YOUR WINDOW</small>
+    <div class="pair">
+      <label for="f-start">Start after<input required type="time" id="f-start" name="start" value="09:00"></label>
+      <label for="f-end">Finish by<input required type="time" id="f-end" name="end" value="16:00"></label>
+    </div>
+    <label for="f-buffer">Arrival buffer in minutes<input type="number" id="f-buffer" name="buffer" value="10" min="0" max="60" required></label>
+    <label for="f-order">Rank routes by
+      <select id="f-order" name="order">
+        <option value="earliest_finish">Earliest finish</option>
+        <option value="least_waiting">Least waiting</option>
+        <option value="latest_start">Latest start</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="f-stepFree" name="stepFree"> Step free shuttle only</label>
+    <p id="form-error" class="error" role="alert" hidden></p>
+    <button type="submit" id="find">Find my route &nbsp; ↗</button>
+  </form>
+  <article id="result" aria-live="polite">
+    <small id="result-head">LOADING</small>
+    <h2 id="result-title">Checking schedules…</h2>
+    <div id="result-rows"></div>
+    <details id="result-checks"><summary>Why this route works</summary><ul id="result-check-list"></ul></details>
+    <button type="button" id="next" hidden>Next route →</button>
+  </article>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Museum Relay</h2>
+  <p>Ask for a day that fits your plans, or ask whether a route you have in mind works. The assistant uses the same schedule and checks as the planner above, so every time comes from the schedule, not from the AI model.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Museum Relay books nothing and needs no name, email or payment details.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+
+<details class="trace">
+  <summary>The schedule and the network</summary>
+  <p>Timed entries: Archive of Form at 09:00, 10:30, 12:00, 13:45 and 15:30, visits take 80 minutes. Bay Museum at 09:25, 11:15, 12:30, 14:45 and 16:30, visits take 90 minutes. The shuttle runs one way per departure; see the agents' schedule tools for every departure.</p>
+  <p><a href="museum_relay.network.json">Agent network</a> · <a href="agent-manifest.json">Agent manifest</a> · <a href="https://github.com/whatever0148-cmd/MuseumRelay">Source</a></p>
+</details>
+<footer>Fictional museums and schedules · Local time · No bookings · Built by Ahmed for the Open Agentic Web Challenge</footer>
+</main>
+</body>
+</html>
