@@ -58,3 +58,9 @@ Under 2 minutes, in the browser, in his own voice (the rules do not allow an AI 
 ## Otari feedback (his, only if he uses Otari)
 
 His Otari account email and one or two sentences of his own feedback.
+
+## Gallery images (docs/screenshots)
+
+1. 1-planner.png: "The planner finds 7 routes for 09:00 to 16:00; the best finishes at 12:45 with the 10:35 shuttle."
+2. 2-checks.png: "Why this route works: the six checks behind the route, each with its real times."
+3. 3-no-route.png: "When nothing fits, Museum Relay says so and names the closest miss and the one rule it breaks."
