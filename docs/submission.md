@@ -27,7 +27,10 @@ Two museums can both show open slots and still not fit in one day. The shuttle b
 - `museum_relay_curator` plans days. `museum_relay_route_checker` is a separate workflow that verifies a proposed day; it cannot see the chat, so the curator sends it every time.
 - Seven grounded site actions wrap the same code the page uses (`relay.js`): rules, timed entries, departures, plan the day, check a route, read the page and show a route on the page. Every time in an answer comes from a tool result.
 - An action bridge shares five reads with every agent site, so a city guide or travel assistant can ask Museum Relay for checked routes.
-- The challenge's conformance file check passes, and a GitHub workflow runs the tests and the page check on every push.
+- The challenge's conformance check passes in full, files and page (run locally in headless Chrome on Dec 19), and a GitHub workflow runs the tests and the page check on every push.
+
+## How to test it for free
+Open the live page and use the planner, which needs no AI. For the assistant, open ⚙ AI model settings and select Connect with OpenRouter: it makes a key on a free OpenRouter account and uses a free model, with no card needed. A Google AI Studio or Groq free-tier key, or an Otari key, also works.
 
 ## What I learned
 Verification is the product. The planner checks constraints in code and can return "no route", and the agents only explain what the checks found.

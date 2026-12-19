@@ -2,6 +2,8 @@
 
 [Open the live page](https://whatever0148-cmd.github.io/MuseumRelay/public/)
 
+To try the assistant for free, open ⚙ AI model settings on the page and select **Connect with OpenRouter**: it makes a key on a free OpenRouter account and uses a free model, with no card needed (free models have a daily limit).
+
 Plan one day across two museums, the Archive of Form and the Bay Museum. Both have timed
 entries, and a one-way shuttle runs between them. Museum Relay checks both orders, every
 entry and every departure, keeps the arrival buffer you ask for, and shows the rule-by-rule
