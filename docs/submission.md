@@ -30,7 +30,7 @@ Two museums can both show open slots and still not fit in one day. The shuttle b
 - The challenge's conformance check passes in full, files and page (run locally in headless Chrome on Dec 19), and a GitHub workflow runs the tests and the page check on every push.
 
 ## How to test it for free
-Open the live page and use the planner, which needs no AI. For the assistant, open ⚙ AI model settings and select Connect with OpenRouter: it makes a key on a free OpenRouter account and uses a free model, with no card needed. A Google AI Studio or Groq free-tier key, or an Otari key, also works.
+Open the live page and use the planner, which needs no AI. For the assistant, open ⚙ AI model settings and select Connect with OpenRouter: it makes a key on a free OpenRouter account and uses a free model, with no card needed. A Google AI Studio or Groq free-tier key, or an Otari key, also works. If it says the free model is busy (HTTP 429), open Advanced settings, set Model to `nvidia/nemotron-3.5-super-vl:free` and select Save and start. On Dec 19, 2026 the default free model was rate-limited upstream, and this one answered using the site's own tools.
 
 ## What I learned
 Verification is the product. The planner checks constraints in code and can return "no route", and the agents only explain what the checks found.

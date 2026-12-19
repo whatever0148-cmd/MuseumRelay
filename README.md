@@ -2,7 +2,7 @@
 
 [Open the live page](https://whatever0148-cmd.github.io/MuseumRelay/public/)
 
-To try the assistant for free, open ⚙ AI model settings on the page and select **Connect with OpenRouter**: it makes a key on a free OpenRouter account and uses a free model, with no card needed (free models have a daily limit).
+To try the assistant for free, open ⚙ AI model settings on the page and select **Connect with OpenRouter**: it makes a key on a free OpenRouter account and uses a free model, with no card needed (free models have a daily limit). If it says the free model is busy (HTTP 429), open Advanced settings, set Model to `nvidia/nemotron-3.5-super-vl:free` and select Save and start. On Dec 19, 2026 the default free model was rate-limited upstream, and this one answered using the site's own tools.
 
 Plan one day across two museums, the Archive of Form and the Bay Museum. Both have timed
 entries, and a one-way shuttle runs between them. Museum Relay checks both orders, every
