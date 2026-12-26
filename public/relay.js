@@ -177,7 +177,9 @@ function judge(first, ride, second, window) {
     { rule: "First visit starts after the start time", ok: first.start >= window.start, evidence: `entry ${clock(first.start)}, start ${clock(window.start)}` },
     { rule: "Shuttle runs from the first museum", ok: ride.from === first.museum, evidence: `shuttle leaves ${museumName(ride.from)}` },
     { rule: "First visit ends before the shuttle leaves", ok: firstEnd <= ride.leave, evidence: `visit ends ${clock(firstEnd)}, shuttle leaves ${clock(ride.leave)}` },
-    { rule: "Arrival buffer before the second entry", ok: arrival + window.buffer <= second.start, evidence: `arrives ${clock(arrival)}, ${second.start - arrival} min before entry ${clock(second.start)}, buffer ${window.buffer} min` },
+    { rule: "Arrival buffer before the second entry", ok: arrival + window.buffer <= second.start, evidence: second.start < arrival
+      ? `arrives ${clock(arrival)}, ${arrival - second.start} min after entry ${clock(second.start)}`
+      : `arrives ${clock(arrival)}, ${second.start - arrival} min before entry ${clock(second.start)}, buffer ${window.buffer} min` },
     { rule: "Second visit ends by the finish time", ok: secondEnd <= window.end, evidence: `visit ends ${clock(secondEnd)}, finish ${clock(window.end)}` },
   ];
   if (window.stepFree) {
@@ -189,7 +191,8 @@ function judge(first, ride, second, window) {
     firstEnd,
     secondEnd,
     arrival,
-    waitingMinutes: ride.leave - firstEnd + second.start - arrival,
+    // A day whose steps overlap has no waiting time to give.
+    waitingMinutes: firstEnd <= ride.leave && arrival <= second.start ? ride.leave - firstEnd + second.start - arrival : null,
   };
 }
 
@@ -210,7 +213,7 @@ function describeRoute(first, ride, second, verdict) {
     finishes: clock(verdict.secondEnd),
     startsAt: clock(first.start),
     waitingMinutes: verdict.waitingMinutes,
-    minutesBeforeSecondEntry: second.start - verdict.arrival,
+    minutesBeforeSecondEntry: second.start >= verdict.arrival ? second.start - verdict.arrival : null,
     checks: verdict.checks,
   };
 }
@@ -222,10 +225,76 @@ const ORDERS = Object.freeze({
 });
 
 /**
+ * Try both orders, every entry and every departure in one window.
+ *
+ * :param window: The window from readWindow.
+ * :return: {found, misses}: the days that pass every rule, and the real sequences that
+ *   break one rule only.
+ */
+function search(window) {
+  const found = [];
+  const misses = [];
+  for (const firstId of ["A", "B"]) {
+    const secondId = firstId === "A" ? "B" : "A";
+    for (const firstStart of SCHEDULE.museums[firstId].entries) {
+      for (const ride of SCHEDULE.departures.filter((item) => item.from === firstId)) {
+        for (const secondStart of SCHEDULE.museums[secondId].entries) {
+          const first = { museum: firstId, start: firstStart };
+          const second = { museum: secondId, start: secondStart };
+          const verdict = judge(first, ride, second, window);
+          const item = { first, ride, second, verdict, secondEnd: verdict.secondEnd, waitingMinutes: verdict.waitingMinutes, firstStart };
+          if (verdict.ok) {
+            found.push(item);
+          } else if (verdict.waitingMinutes !== null && verdict.checks.filter((check) => !check.ok).length === 1) {
+            misses.push(item);
+          }
+        }
+      }
+    }
+  }
+  return { found, misses };
+}
+
+/**
+ * When nothing fits: the smallest change to one thing the visitor gave that makes a day fit.
+ *
+ * :param window: The window that has no route.
+ * :return: Up to four changes, each {field, from, to, say, route}. Empty when no single change is enough.
+ */
+function singleChanges(window) {
+  const changes = [];
+  const add = (field, from, to, say, item) => {
+    changes.push({ field, from, to, say, route: describeRoute(item.first, item.ride, item.second, item.verdict) });
+  };
+  const later = search({ ...window, end: 24 * 60 - 1 }).found.sort(ORDERS.earliest_finish)[0];
+  if (later) {
+    add("end", clock(window.end), clock(later.secondEnd), `Finish by ${clock(later.secondEnd)} instead of ${clock(window.end)}`, later);
+  }
+  const earlier = search({ ...window, start: 0 }).found.sort(ORDERS.latest_start)[0];
+  if (earlier) {
+    add("start", clock(window.start), clock(earlier.firstStart), `Start at ${clock(earlier.firstStart)} instead of ${clock(window.start)}`, earlier);
+  }
+  for (let buffer = window.buffer - 1; buffer >= 0; buffer -= 1) {
+    const tighter = search({ ...window, buffer }).found.sort(ORDERS.earliest_finish)[0];
+    if (tighter) {
+      add("bufferMinutes", window.buffer, buffer, `Keep a ${buffer} minute buffer instead of ${window.buffer}`, tighter);
+      break;
+    }
+  }
+  if (window.stepFree) {
+    const anyShuttle = search({ ...window, stepFree: false }).found.sort(ORDERS.earliest_finish)[0];
+    if (anyShuttle) {
+      add("stepFreeOnly", true, false, "Take a shuttle that is not step free", anyShuttle);
+    }
+  }
+  return changes;
+}
+
+/**
  * Every feasible day in the window: both orders, every entry and every departure, ranked.
  *
  * :param args: start and end as "HH:MM", optional bufferMinutes, stepFreeOnly and order.
- * :return: {ok: true, routes, count, order, closestMisses}, or a refusal.
+ * :return: {ok: true, routes, count, order}, with closestMisses and changesThatFit when count is 0, or a refusal.
  */
 export function planDay(args) {
   const window = readWindow(args);
@@ -236,29 +305,7 @@ export function planDay(args) {
   if (!Object.hasOwn(ORDERS, order)) {
     return { ok: false, reason: "Order must be earliest_finish, least_waiting or latest_start.", field: "order" };
   }
-  const found = [];
-  const misses = [];
-  for (const firstId of ["A", "B"]) {
-    const secondId = firstId === "A" ? "B" : "A";
-    for (const firstStart of SCHEDULE.museums[firstId].entries) {
-      for (const ride of SCHEDULE.departures) {
-        if (ride.from !== firstId) {
-          continue;
-        }
-        for (const secondStart of SCHEDULE.museums[secondId].entries) {
-          const first = { museum: firstId, start: firstStart };
-          const second = { museum: secondId, start: secondStart };
-          const verdict = judge(first, ride, second, window);
-          if (verdict.ok) {
-            found.push({ first, ride, second, verdict, secondEnd: verdict.secondEnd, waitingMinutes: verdict.waitingMinutes, firstStart });
-          } else if (first.start + SCHEDULE.museums[firstId].visitMinutes <= ride.leave && ride.leave + ride.minutes <= secondStart && verdict.checks.filter((check) => !check.ok).length === 1) {
-            // A real sequence of visit, shuttle and visit that breaks one rule only.
-            misses.push({ first, ride, second, verdict });
-          }
-        }
-      }
-    }
-  }
+  const { found, misses } = search(window);
   found.sort(ORDERS[order]);
   const routes = found.map((item) => describeRoute(item.first, item.ride, item.second, item.verdict));
   const result = { ok: true, window: { start: clock(window.start), end: clock(window.end), bufferMinutes: window.buffer, stepFreeOnly: window.stepFree }, order, count: routes.length, routes, note: SCHEDULE.note };
@@ -268,6 +315,7 @@ export function planDay(args) {
       .sort((a, b) => a.verdict.secondEnd - b.verdict.secondEnd)
       .slice(0, 3)
       .map((item) => ({ ...describeRoute(item.first, item.ride, item.second, item.verdict), broken: item.verdict.checks.find((check) => !check.ok) }));
+    result.changesThatFit = singleChanges(window);
   }
   return result;
 }
@@ -286,6 +334,9 @@ export function checkRoute(args) {
     return window;
   }
   const firstId = args.firstMuseum;
+  if (firstId !== "A" && firstId !== "B") {
+    return { ok: false, reason: "The first museum must be A (Archive of Form) or B (Bay Museum).", field: "firstMuseum" };
+  }
   const secondId = firstId === "A" ? "B" : "A";
   const firstStart = minutes(args.firstEntry);
   const secondStart = minutes(args.secondEntry);

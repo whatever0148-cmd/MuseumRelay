@@ -33,6 +33,8 @@ h1{font:normal clamp(46px,7.4vw,92px)/.94 Georgia,serif;letter-spacing:-.055em;m
 #result ul{padding-left:18px;margin:8px 0}
 #result li{margin:4px 0}
 #result button{cursor:pointer;background:#cced98;color:#191d16;border:none;border-radius:8px;padding:9px 15px;font:bold 14px system-ui;margin-top:16px}
+#result button.change{display:block;width:100%;text-align:left;margin-top:10px;background:transparent;color:#cced98;border:1px solid #cced98}
+#result button.change:hover{background:#ffffff1f}
 .trace summary{cursor:pointer;text-decoration:underline;font-weight:550}
 #assistant-heading{font:normal clamp(32px,4vw,46px)/1 Georgia,serif;letter-spacing:-.03em;margin:0 0 12px}
 .assistant-note,#assistant-status{font-size:14px;color:#48605c}

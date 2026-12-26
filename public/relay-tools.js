@@ -72,7 +72,7 @@ export const CHECK_SCHEMA = Object.freeze({
   },
 });
 
-export const PLAN_DESCRIPTION = "Find every day that fits the visitor's window: both museum orders, every timed entry and every shuttle departure, ranked. Each route comes with the rules it passes and the times behind each check. When nothing fits, closestMisses gives the nearest routes and the one rule each breaks. Changes nothing on the page.";
+export const PLAN_DESCRIPTION = "Find every day that fits the visitor's window: both museum orders, every timed entry and every shuttle departure, ranked. Each route comes with the rules it passes and the times behind each check. When nothing fits, closestMisses gives the nearest routes and the one rule each breaks, and changesThatFit gives the smallest single change (finish, start, buffer or shuttle) that makes a day fit. Changes nothing on the page.";
 export const ENTRIES_DESCRIPTION = "Read the timed entries whose whole visit fits in a window, with each museum's visit length. Changes nothing on the page.";
 export const DEPARTURES_DESCRIPTION = "Read the shuttle departures that leave and arrive inside a window, with direction, ride minutes and whether each is step free. Each departure runs one way only. Changes nothing on the page.";
 export const CHECK_DESCRIPTION = "Check one day the visitor proposes (first museum and entry, the shuttle they want, second entry) against every rule, with the times behind each check. When it fails, fixes gives the closest days that work. Returns ok false with the real times when an entry or departure does not exist. Changes nothing on the page.";

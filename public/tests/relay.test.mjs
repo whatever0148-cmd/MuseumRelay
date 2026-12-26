@@ -103,3 +103,63 @@ test("clock and minutes turn times both ways", () => {
   assert.equal(minutes("25:00"), null);
   assert.match(SCHEDULE.note, /Fictional/);
 });
+
+test("when nothing fits, each suggested change works and is the smallest that does", () => {
+  for (const day of [
+    { start: "09:00", end: "12:30" }, { start: "10:00", end: "12:00" }, { start: "13:00", end: "17:00", bufferMinutes: 40 },
+    { start: "09:00", end: "13:00", bufferMinutes: 30 }, { start: "09:00", end: "12:45", stepFreeOnly: true },
+  ]) {
+    const plan = planDay(day);
+    assert.equal(plan.count, 0, JSON.stringify(day));
+    for (const change of plan.changesThatFit) {
+      assert.ok(planDay({ ...day, [change.field]: change.to }).count > 0, change.say);
+      assert.ok(change.route.checks.every((check) => check.ok));
+      if (change.field === "end" || change.field === "start") {
+        const step = change.field === "end" ? -1 : 1;
+        assert.equal(planDay({ ...day, [change.field]: clock(minutes(change.to) + step) }).count, 0, `${change.say} is not the smallest`);
+      }
+      if (change.field === "bufferMinutes") {
+        assert.equal(planDay({ ...day, bufferMinutes: change.to + 1 }).count, 0);
+      }
+    }
+  }
+  assert.equal(planDay({ start: "09:00", end: "12:30" }).changesThatFit[0].say, "Finish by 12:45 instead of 12:30");
+  assert.equal(planDay(DAY).changesThatFit, undefined);
+});
+
+test("the planner agrees with a separate brute-force count on every window", () => {
+  // Written apart from relay.js: plain arithmetic on the schedule, no shared rule code.
+  const count = (start, end, buffer, stepFree) => {
+    let total = 0;
+    for (const ride of SCHEDULE.departures) {
+      const from = SCHEDULE.museums[ride.from];
+      const to = SCHEDULE.museums[ride.from === "A" ? "B" : "A"];
+      if (stepFree && !ride.stepFree) continue;
+      const firsts = from.entries.filter((t) => t >= start && t + from.visitMinutes <= ride.leave).length;
+      const seconds = to.entries.filter((t) => t >= ride.leave + ride.minutes + buffer && t + to.visitMinutes <= end).length;
+      total += firsts * seconds;
+    }
+    return total;
+  };
+  let windows = 0;
+  for (let start = 480; start <= 960; start += 15) {
+    for (let end = start + 60; end <= 1140; end += 15) {
+      for (const buffer of [0, 10, 25, 60]) {
+        for (const stepFree of [false, true]) {
+          assert.equal(planDay({ start: clock(start), end: clock(end), bufferMinutes: buffer, stepFreeOnly: stepFree }).count, count(start, end, buffer, stepFree));
+          windows += 1;
+        }
+      }
+    }
+  }
+  assert.ok(windows > 5000);
+});
+
+test("a proposed day whose steps overlap says so without negative minutes", () => {
+  const result = checkRoute({ ...DAY, firstMuseum: "A", firstEntry: "10:30", shuttleLeaves: "11:05", secondEntry: "11:15" });
+  assert.equal(result.works, false);
+  assert.equal(result.route.waitingMinutes, null);
+  assert.match(result.checks[4].evidence, /arrives 11:30, 15 min after entry 11:15/);
+  assert.doesNotMatch(JSON.stringify(result.checks), /-\d+ min/);
+  assert.equal(checkRoute({ ...DAY, firstMuseum: "C", firstEntry: "10:30", shuttleLeaves: "11:05", secondEntry: "11:15" }).field, "firstMuseum");
+});

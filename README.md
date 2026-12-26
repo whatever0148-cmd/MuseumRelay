@@ -26,7 +26,7 @@ works.
 ## How it works
 
 - `public/relay.js` holds the schedule and the rules: timed entries, one-way departures,
-  the six checks a route must pass, ranking, the closest misses when nothing fits, and the
+  the six checks a route must pass, ranking, the closest misses when nothing fits, the smallest single change that makes a day fit, and the
   check of a day the visitor proposes. Plain JavaScript with tests and no page access.
 - The page's planner calls that code directly. It works with no AI and no key.
 - The assistant is a two-agent network run in the visitor's browser by the Open Agentic

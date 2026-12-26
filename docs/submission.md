@@ -18,7 +18,7 @@ Two museums can both show open slots and still not fit in one day. The shuttle b
 ## What it does
 - Plans one day across the Archive of Form and the Bay Museum: both orders, every timed entry, every shuttle departure, ranked by earliest finish, least waiting or latest start.
 - Shows each route with the six rules it passes and the times behind each check.
-- When nothing fits, says so and gives the closest misses with the one rule each breaks.
+- When nothing fits, says so, gives the closest misses with the one rule each breaks, and offers the smallest single change that works ("Finish by 12:45 instead of 12:30") as a button.
 - Checks a day the visitor proposes ("Archive at 9, the 10:35 shuttle, Bay Museum at 11:15") and, when it fails, names the failing check and the closest fix.
 - The planner on the page works with no AI and no key.
 
@@ -31,6 +31,9 @@ Two museums can both show open slots and still not fit in one day. The shuttle b
 
 ## How to test it for free
 Open the live page and use the planner, which needs no AI. For the assistant, open ⚙ AI model settings and select Connect with OpenRouter: it makes a key on a free OpenRouter account and uses a free model, with no card needed. A Google AI Studio or Groq free-tier key, or an Otari key, also works. If it says the free model is busy (HTTP 429), open Advanced settings, set Model to `nvidia/nemotron-3.5-super-vl:free` and select Save and start. On Dec 19, 2026 the default free model was rate-limited upstream, and this one answered using the site's own tools.
+
+## How it is tested
+27 tests, including one that compares the planner with a separately written count on more than 5,000 windows, and tests that run the real agent runtime with a scripted model.
 
 ## What I learned
 Verification is the product. The planner checks constraints in code and can return "no route", and the agents only explain what the checks found.

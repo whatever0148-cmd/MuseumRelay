@@ -1,6 +1,6 @@
 // The planner on Museum Relay's page. The page's own form and the assistant's actions
 // call the same methods on App.page, so both follow one set of rules from relay.js.
-import { planDay, clock, minutes } from "./relay.js";
+import { SCHEDULE, planDay, clock, minutes, museumName } from "./relay.js";
 
 /**
  * The page's planner: reads the form, plans the day and shows one route at a time.
@@ -112,6 +112,7 @@ class Planner {
       shownRoute: routes.length ? this.index + 1 : null,
       route: routes.length ? JSON.parse(JSON.stringify(routes[this.index])) : null,
       closestMisses: this.plan && this.plan.closestMisses ? JSON.parse(JSON.stringify(this.plan.closestMisses)) : null,
+      changesThatFit: this.plan && this.plan.changesThatFit ? JSON.parse(JSON.stringify(this.plan.changesThatFit)) : null,
     };
   }
 
@@ -134,6 +135,9 @@ class Planner {
       rows.append(Planner.note(miss
         ? `Closest: ${miss.first.museumName} at ${miss.first.entry}, shuttle at ${miss.shuttle.leaves}, ${miss.second.museumName} at ${miss.second.entry}. It breaks one rule: ${miss.broken.rule.toLowerCase()} (${miss.broken.evidence}).`
         : "Neither order fits. Try a later finish or an earlier start."));
+      for (const change of this.plan.changesThatFit) {
+        rows.append(this.changeButton(change));
+      }
       checks.hidden = true;
       next.hidden = true;
       return;
@@ -153,6 +157,21 @@ class Planner {
     }
     checks.hidden = false;
     next.hidden = this.plan.count < 2;
+  }
+
+  /**
+   * A button that makes one change to the visitor's window and plans again.
+   *
+   * :param change: One entry of changesThatFit.
+   * :return: The button element.
+   */
+  changeButton(change) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "change";
+    button.textContent = change.say;
+    button.addEventListener("click", () => this.fill({ ...this.query, [change.field]: change.to }));
+    return button;
   }
 
   /**
@@ -202,7 +221,27 @@ export class App {
   static start() {
     document.querySelector("#planner").addEventListener("submit", App.submit);
     document.querySelector("#next").addEventListener("click", App.next);
+    App.drawSchedule();
     App.page.show(App.page.readForm());
+  }
+
+  /**
+   * List every entry and departure from SCHEDULE, so the page and the code show one timetable.
+   */
+  static drawSchedule() {
+    const list = document.querySelector("#schedule-list");
+    const add = (text) => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      list.append(item);
+    };
+    for (const museum of Object.values(SCHEDULE.museums)) {
+      add(`${museum.name}: entries at ${museum.entries.map(clock).join(", ")}. A visit takes ${museum.visitMinutes} minutes.`);
+    }
+    for (const id of ["A", "B"]) {
+      const rides = SCHEDULE.departures.filter((ride) => ride.from === id);
+      add(`Shuttle from ${museumName(id)}: ${rides.map((ride) => `${clock(ride.leave)} (${ride.minutes} min${ride.stepFree ? ", step free" : ""})`).join(", ")}.`);
+    }
   }
 
   /**
