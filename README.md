@@ -11,7 +11,7 @@ evidence for each route. Ask its assistant for a day that fits, or ask whether a
 have in mind works.
 
 Built by Ahmed (BS Artificial Intelligence, University of Management and Technology,
-Lahore) for the Open Agentic Web Challenge. The museums and schedules are fictional.
+Lahore) for the Open Agentic Web Challenge. The museums and schedules are fictional. An AI coding assistant (Claude) wrote most of the code, directed by Ahmed.
 
 Network: https://whatever0148-cmd.github.io/MuseumRelay/public/museum_relay.network.json
 
